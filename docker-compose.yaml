@@ -1,0 +1,30 @@
+version: "3.9"
+
+networks:
+  app_net:
+
+services:
+  backend:
+    build: ./backend
+    container_name: backend_app
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - app_net
+
+  nginx:
+    image: nginx:1.26-alpine
+
+    container_name: nginx_proxy
+    depends_on:
+      - backend
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "80:80"
+    networks:
+      - app_net
